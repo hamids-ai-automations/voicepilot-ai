@@ -1,13 +1,26 @@
-# Deployment Guide — VoicePilot AI
+# Deployment & Production SEO Guide — VoicePilot AI
 
-VoicePilot AI is a standard Next.js 16 application and deploys anywhere Next.js runs.
+VoicePilot AI is a standard Next.js 16 application and deploys anywhere Node.js or Next.js runs.
+
+## Environment Variables
+
+Copy `.env.example` to `.env` (or configure environment variables in your hosting dashboard):
+
+```env
+DATABASE_URL=file:./db/custom.db
+NEXT_PUBLIC_SITE_URL=https://your-production-domain.com
+```
+
+> Setting `NEXT_PUBLIC_SITE_URL` ensures canonical URLs, Open Graph tags, Twitter cards, `robots.txt`, and `sitemap.xml` all resolve to your exact production domain. On Vercel, `VERCEL_PROJECT_PRODUCTION_URL` / `VERCEL_URL` are also supported automatically as fallbacks.
 
 ## Vercel (recommended, 2 minutes)
 
-1. Push the repository to GitHub.
+1. Push your fork or repository to GitHub.
 2. Import the project at [vercel.com/new](https://vercel.com/new).
-3. Set the environment variable `DATABASE_URL` (Vercel Postgres, Neon, Turso, or any Postgres provider — update `provider = "postgresql"` and the `DATABASE_URL` in `prisma/schema.prisma` for production).
-4. Deploy. Then run `npx prisma db push` against the production database once.
+3. Configure environment variables:
+   - `DATABASE_URL`: PostgreSQL connection string (Vercel Postgres, Neon, Supabase, or Railway). Update `provider = "postgresql"` in `prisma/schema.prisma` for production.
+   - `NEXT_PUBLIC_SITE_URL`: Your production `https://` URL.
+4. Deploy, then run `npx prisma db push` (and optionally `npm run db:seed`) against your production database.
 
 ## Docker
 
@@ -24,28 +37,33 @@ EXPOSE 3000
 CMD ["npm", "start"]
 ```
 
-## Self-hosted (VPS)
+## Self-Hosted (VPS)
 
 ```bash
 npm ci
 npm run build
 DATABASE_URL=file:./db/custom.db npm run db:push
 npm run db:seed   # optional demo data
-npm start          # serves on port 3000 — put Nginx/Caddy in front for TLS
+npm start          # serves on port 3000 — terminate TLS with Nginx or Caddy
 ```
 
-## Going to production with real calls
+## Production SEO Verification
 
-The demo call (`src/app/api/demo-call`) and voice (`src/app/api/voice`) routes use the built-in AI pipeline in the demo environment. To wire up real telephony:
+After deploying, verify these endpoints return HTTP `200` and reference your production domain:
 
-1. Replace the `demo-call` provider with your LLM/voice provider (the JSON contract `reply / leadScore / sentiment / nextStep` stays the same).
-2. Replace the `voice` route with your TTS provider.
-3. Add a telephony provider (Twilio, Plivo, Vonage) and point its webhook at a new API route that feeds audio in and out.
+- `/robots.txt` — search crawler rules and sitemap location
+- `/sitemap.xml` — canonical URL index
+- `/manifest.webmanifest` — PWA and mobile metadata
+- `/og-image.png` — 1280×640 Open Graph preview card
 
-## Database
+## Connecting Real AI & Telephony Providers
 
-The app ships with SQLite for zero-config local runs. For production, switch the Prisma provider to `postgresql` (or `mysql`) and update `DATABASE_URL`.
+The demo call (`src/app/api/demo-call/route.ts`) and voice (`src/app/api/voice/route.ts`) routes ship with zero-config fallbacks so local previews always work. To wire up production calling:
+
+1. Replace the `demo-call` provider with OpenAI, Google Gemini, or Anthropic while preserving the `{ reply, leadScore, sentiment, nextStep }` contract.
+2. Replace the `voice` route with ElevenLabs, Deepgram, OpenAI TTS, or Google Cloud TTS.
+3. Add a telephony webhook route (Twilio, Plivo, or Vonage) to bridge live phone audio streams into your agent pipeline.
 
 ## Support
 
-Deployment help and custom setups: **Muhammad Hamid** — WhatsApp [+92 316 7417135](https://wa.me/923167417135)
+Custom deployments, white-label SaaS builds, and telephony integrations: **Muhammad Hamid** — [WhatsApp +92 316 7417135](https://wa.me/923167417135) · [GitHub](https://github.com/hamids-ai-automations)

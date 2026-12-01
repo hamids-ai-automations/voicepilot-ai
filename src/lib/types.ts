@@ -138,6 +138,9 @@ export const DEVELOPER = {
   whatsapp: '+923167417135',
   whatsappDisplay: '+92 316 7417135',
   whatsappLink: 'https://wa.me/923167417135',
+  github: 'https://github.com/hamids-ai-automations',
+  repoUrl: 'https://github.com/hamids-ai-automations/voicepilot-ai',
+  portfolio: 'https://marvis.web.app/',
 }
 
 export function formatDuration(sec: number): string {

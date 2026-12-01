@@ -252,9 +252,9 @@ export function LiveCall({ open, onOpenChange }: LiveCallProps) {
           {/* lead intelligence panel */}
           <div className="hidden md:flex flex-col gap-5 p-5 bg-slate-900/60 overflow-y-auto vp-scroll">
             <div>
-              <h4 className="text-xs font-semibold uppercase tracking-wider text-slate-400 flex items-center gap-1.5">
-                <BrainCircuit className="h-3.5 w-3.5 text-emerald-400" /> Live lead intelligence
-              </h4>
+              <h3 className="text-xs font-semibold uppercase tracking-wider text-slate-400 flex items-center gap-1.5">
+                <BrainCircuit className="h-3.5 w-3.5 text-emerald-400" aria-hidden="true" /> Live lead intelligence
+              </h3>
             </div>
             <div className="space-y-2">
               <div className="flex justify-between text-sm">

@@ -2,27 +2,43 @@
   "name": "voicepilot-ai",
   "version": "1.0.0",
   "private": true,
-  "description": "VoicePilot AI - Open-source AI voice calling agents & lead intelligence platform. Automate outbound campaigns, inbound reception and lead qualification with human-sounding AI voice agents. Built with Next.js 16, TypeScript, Prisma and Tailwind CSS.",
+  "description": "VoicePilot AI — Open-source AI voice calling platform for automated outbound campaigns, 24/7 inbound AI receptionist, real-time lead scoring, and RAG knowledge base. Built with Next.js 16, TypeScript, Prisma, and Tailwind CSS.",
+  "homepage": "https://github.com/hamids-ai-automations/voicepilot-ai#readme",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/hamids-ai-automations/voicepilot-ai.git"
+  },
+  "bugs": {
+    "url": "https://github.com/hamids-ai-automations/voicepilot-ai/issues"
+  },
   "keywords": [
     "ai-voice-agents",
     "voice-ai",
     "voice-calling",
     "conversational-ai",
+    "ai-agents",
+    "ai-receptionist",
+    "outbound-calling",
     "lead-generation",
     "lead-intelligence",
+    "lead-qualification",
+    "call-center-automation",
+    "rag",
+    "llm",
+    "open-source",
+    "self-hosted",
     "saas-platform",
     "saas-boilerplate",
     "nextjs",
     "typescript",
     "prisma",
     "tailwindcss",
-    "shadcn-ui",
-    "open-source",
-    "self-hosted",
-    "llm",
-    "call-center-automation"
+    "shadcn-ui"
   ],
-  "author": "Muhammad Hamid",
+  "author": {
+    "name": "Muhammad Hamid",
+    "url": "https://github.com/hamids-ai-automations"
+  },
   "license": "MIT",
   "scripts": {
     "dev": "next dev -p 3000",
