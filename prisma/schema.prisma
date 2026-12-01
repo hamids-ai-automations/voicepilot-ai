@@ -1,0 +1,135 @@
+// VoicePilot AI - Prisma Schema
+// AI Voice Calling Agents & Lead Intelligence Platform
+// Author: Muhammad Hamid
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "sqlite"
+  url      = env("DATABASE_URL")
+}
+
+// ---------------- Agents ----------------
+
+model Agent {
+  id           String   @id @default(cuid())
+  name         String
+  role         String // e.g. "Sales Qualifier", "Support Concierge"
+  type         String   @default("natural") // natural | flow | inbound
+  status       String   @default("active") // draft | active | paused
+  description  String
+  systemPrompt String
+  personality  String   @default("professional") // professional | friendly | empathetic | energetic
+  voice        String   @default("aria") // voice persona
+  language     String   @default("en-US")
+  model        String   @default("voicepilot-core")
+  temperature  Float    @default(0.7)
+  callsHandled Int      @default(0)
+  successRate  Float    @default(0)
+  createdAt    DateTime @default(now())
+  updatedAt    DateTime @updatedAt
+
+  campaigns Campaign[]
+  calls     Call[]
+}
+
+// ---------------- Campaigns ----------------
+
+model Campaign {
+  id             String   @id @default(cuid())
+  name           String
+  goal           String // e.g. "Lead Qualification", "Payment Reminders"
+  status         String   @default("draft") // draft | scheduled | running | paused | completed
+  agentId        String?
+  agent          Agent?   @relation(fields: [agentId], references: [id], onDelete: SetNull)
+  totalContacts  Int      @default(0)
+  callsCompleted Int      @default(0)
+  qualified      Int      @default(0)
+  successRate    Float    @default(0)
+  scheduleStart  DateTime?
+  createdAt      DateTime @default(now())
+  updatedAt      DateTime @updatedAt
+
+  calls Call[]
+}
+
+// ---------------- Contacts / Leads ----------------
+
+model Contact {
+  id             String    @id @default(cuid())
+  name           String
+  phone          String
+  email          String?
+  company        String?
+  tags           String    @default("") // comma separated
+  leadScore      Int       @default(0) // 0-100
+  status         String    @default("new") // new | qualified | nurture | won | lost
+  source         String    @default("csv_import")
+  lastContactedAt DateTime?
+  createdAt      DateTime  @default(now())
+  updatedAt      DateTime  @updatedAt
+
+  calls Call[]
+}
+
+// ---------------- Calls ----------------
+
+model Call {
+  id          String   @id @default(cuid())
+  agentId     String?
+  agent       Agent?   @relation(fields: [agentId], references: [id], onDelete: SetNull)
+  campaignId  String?
+  campaign    Campaign? @relation(fields: [campaignId], references: [id], onDelete: SetNull)
+  contactId   String?
+  contact     Contact? @relation(fields: [contactId], references: [id], onDelete: SetNull)
+  direction   String   @default("outbound") // outbound | inbound
+  status      String   @default("completed") // completed | no_answer | missed | in_progress
+  outcome     String   @default("connected") // qualified | not_interested | callback | no_answer | connected
+  sentiment   String   @default("neutral") // positive | neutral | negative
+  leadScore    Int      @default(0)
+  durationSec Int      @default(0)
+  summary      String   @default("")
+  transcript   String   @default("")
+  recordingUrl String?
+  createdAt    DateTime @default(now())
+}
+
+// ---------------- Knowledge Base ----------------
+
+model KnowledgeDoc {
+  id        String   @id @default(cuid())
+  title     String
+  type      String   @default("pdf") // pdf | txt | md | url
+  sizeKb    Int      @default(0)
+  chunks    Int      @default(0)
+  status    String   @default("indexed") // processing | indexed | failed
+  agentId   String?
+  createdAt DateTime @default(now())
+}
+
+// ---------------- Plans ----------------
+
+model Plan {
+  id          String  @id @default(cuid())
+  name        String
+  priceMonthly Int    @default(0)
+  priceYearly Int     @default(0)
+  credits     Int     @default(0)
+  tagline     String  @default("")
+  features    String  @default("") // pipe separated
+  popular     Boolean @default(false)
+  order       Int     @default(0)
+}
+
+// ---------------- Usage / Analytics daily rollup ----------------
+
+model UsageStat {
+  id       String   @id @default(cuid())
+  date     String // YYYY-MM-DD
+  calls    Int      @default(0)
+  minutes  Int      @default(0)
+  leads    Int      @default(0)
+  cost     Float    @default(0)
+}
